@@ -1,6 +1,6 @@
 # Elle0 booting Steps:
 
-## Set up the build toolchain and build firmware
+### Set up the build toolchain and build firmware
 1.	Clone the ardupilot repository (available on github)
 2.	Download ChibiStudio.
 3.	Add necessary components of ChibiStudio to path, as described by the documentation of ChibiStudio.
@@ -8,7 +8,7 @@
 5.	In cloned repo: ./waf configure --board "board" and ./waf copter.
 
 
-**Create a DMA map and alternate function map, if not existent**
+### Create a DMA map and alternate function map, if not existent
 1.	Extract the DMA mapping and alternate function mapping from the datasheet for the STM32F415:
   a.	Download the datasheet as a pdf for the STM32F415
   b.	Find the tables with the DMA and alternate function mappings
@@ -18,7 +18,7 @@
   a.	In libraries/AP_HAL_ChibiOS/hwdef/scripts/ create STM32F415xx.py
   b.	Use the dma_parse.py and af_parse.py in the same folder to extract the table DMA and alternate function mappings from the csv and copy it into STM32F415XX.py
 
-**Create or modify the configuration for elle0, if needed**
+### Create or modify the configuration for elle0, if needed
 (1.)	Create libraries/AP_HAL_ChibiOS/hwdef/elle0/hwdef.dat
 2.	Fill hwdef.dat with all the needed information for elle0 by copying from a hwdef.dat from a similar board and modifying it accordingly by reading the documentation for elle0 and STM32F415:
   a.	Crystal frequency
@@ -28,7 +28,7 @@
   e.	USB information
   f.	UARTs and pins
 
-**Be aware of initialization of the board getting skipped when turning it on when:**
+### Be aware of initialization of the board getting skipped when turning it on in certain cases
 1.	The board has an internal bootloader which gets executed when connected to usb, so do not boot while being connected via usb
 2.	To boot properly, a bootloader has to be used when starting the board, because otherwise things like the floating point unit will not be initialized properly
 (3.)	Create/Modify bootloader:
@@ -36,12 +36,12 @@
   3.2.	 Copy  the contents of another bootloader into the hwdef-bl.dat and modify it based on the hwdef.dat in the elle0 
          folder, similar to how the hwdef.dat was created before
 
-**Be aware of outdated blackmagic probes:**
+### Be aware of outdated blackmagic probes
 1. Old version of the blackmagic probe used to upload the program to the board are buggy and write garbage at specific 
    sections on the board
 2. Update the black magic probe, which fixes the problem
 
-**Setting up the waf Build Environment on Windows using Cygwin**
+# Setting up the waf Build Environment on Windows using Cygwin
 
 These setup instructions describe how to setup Cygwin on so that waf (the build system) can run natively on windows and build for all supported boards
 •	Open a web browser to www.cygwin.com/install.html and download “setup-x86_64.exe”.
