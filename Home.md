@@ -48,19 +48,19 @@ These setup instructions describe how to setup Cygwin on so that waf (the build 
 •	Paste the following command at a DOS prompt (press window and R key then enter cmd) in the directory where you downloaded “Run setup-x86_64.exe”.
 •	   setup-x86_64.exe -P Autoconf, automake, ccache, gcc-g++, git, lib tool, make, gawk, libexpat-devel, libxml2-devel, python27, python2-future, python27-libxml2, python27-pip, libxslt-devel, python27-devel, procps-ng, zip, gdb, ddd.
 
-**Install the GCC compiler**
+### Install the GCC compiler
 •	This step is only required if you intend to compile for ARM-based boards
 
-**Download ArduPilot Source**
+### Download ArduPilot Source
 The Ardupilot source files then need to be downloaded to your local Cygwin filesystem by cloning the git repository and updating the submodules. Enter the following commands into the Cygwin terminal to download the source files:
 •	git clone https://github.com/ardupilot/ardupilot.git
 •	cd ArduPilot
 •	git submodule update --init –recursive
 
-**Build with waf**
+### Build with waf
 •	You should now be able to start the “Cygwin64 Terminal” application from your Windows Start menu and build with waf as described in BUILD.md.
 
-**Porting to a new flight controller board**
+### Porting to a new flight controller board
 These steps will illustrate how to port ArduPilot to a new board with an emphasis on porting to STM32 based boards (the most common type) using ChibiOS.
 Step 1 - Getting Started
 •	Determine which microcontroller the new flight controllers use. if it is a CPU we already support (STM32F42x, STM32F40x STM32F41x, STM32F745, STM32F765 or STM32F777 where “x” can be any number), then the port should be relatively straight forward. If it is another CPU, ping us on the ArduPilot/ChibiOS Gitter channel for advice on how to proceed.
