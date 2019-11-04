@@ -1,6 +1,6 @@
-### Elle0 booting Steps:
+# Elle0 booting Steps:
 
-Set up the build toolchain and build firmware
+## Set up the build toolchain and build firmware
 1.	Clone the ardupilot repository (available on github)
 2.	Download ChibiStudio.
 3.	Add necessary components of ChibiStudio to path, as described by the documentation of ChibiStudio.
