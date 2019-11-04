@@ -1,4 +1,4 @@
-Elle0 booting Steps:
+### Elle0 booting Steps:
 
 Set up the build toolchain and build firmware
 1.	Clone the ardupilot repository (available on github)
@@ -8,69 +8,59 @@ Set up the build toolchain and build firmware
 5.	In cloned repo: ./waf configure --board "board" and ./waf copter.
 
 
-Create a DMA map and alternate function map
+**Create a DMA map and alternate function map, if not existent**
 1.	Extract the DMA mapping and alternate function mapping from the datasheet for the STM32F415:
-a.	Download the datasheet as a pdf for the STM32F415
-b.	Find the tables with the DMA and alternate function mappings
-c.	Download tabula and follow the instructions of the program to extract the tables into a csv
+  a.	Download the datasheet as a pdf for the STM32F415
+  b.	Find the tables with the DMA and alternate function mappings
+  c.	Download tabula and follow the instructions of the program to extract the tables into a csv
 
 2.	Put the DMA map and alternate function map extracted into a configuration file:
-a.	In libraries/AP_HAL_ChibiOS/hwdef/scripts/ create STM32F415xx.py
-b.	Use the dma_parse.py and af_parse.py in the same folder to extract the table DMA and alternate function mappings from the csv and copy it into STM32F415XX.py
-Create configuration for elle0
-1.	Create libraries/AP_HAL_ChibiOS/hwdef/elle0/hwdef.dat
+  a.	In libraries/AP_HAL_ChibiOS/hwdef/scripts/ create STM32F415xx.py
+  b.	Use the dma_parse.py and af_parse.py in the same folder to extract the table DMA and alternate function mappings from the csv and copy it into STM32F415XX.py
+
+**Create or modify the configuration for elle0, if needed**
+(1.)	Create libraries/AP_HAL_ChibiOS/hwdef/elle0/hwdef.dat
 2.	Fill hwdef.dat with all the needed information for elle0 by copying from a hwdef.dat from a similar board and modifying it accordingly by reading the documentation for elle0 and STM32F415:
-a.	Crystal frequency
-b.	Board voltage
-c.	Flash size and location of bootloader and application code
-d.	Timing values
-e.	USB information
-f.	UARTs and pins
+  a.	Crystal frequency
+  b.	Board voltage
+  c.	Flash size and location of bootloader and application code
+  d.	Timing values
+  e.	USB information
+  f.	UARTs and pins
 
-Configure the build process to compile with files compatible with STM32F415
-1.	Find the configuration files which cause an error while compilation
-2.	Find out that ChibiOS does not support the STM32F415 feature set
-3.	Fork ChibiOS and add our fork to be used by our ardupilot build
-4.	Create os/hal/ports/STM32/LLD/I2Cv4/ based on the I2CV3 folder, but edit the .c files to support the functionality of the STM41F415
+**Be aware of initialization of the board getting skipped when turning it on when:**
+1.	The board has an internal bootloader which gets executed when connected to usb, so do not boot while being connected via usb
+2.	To boot properly, a bootloader has to be used when starting the board, because otherwise things like the floating point unit will not be initialized properly
+(3.)	Create/Modify bootloader:
+  3.1.	 Create libraries/AP_HAL_ChibiOS/hwdef/elle0/hwdef-bf.dat if not existent
+  3.2.	 Copy  the contents of another bootloader into the hwdef-bl.dat and modify it based on the hwdef.dat in the elle0 
+         folder, similar to how the hwdef.dat was created before
 
-Find a fix for the initialization of the board getting skipped when turning it on
-1.	Read the elle0 documentation precisely and find out that the board has an internal bootloader which gets executed when connected to usb, so do not boot while being connected via usb
-2.	Also discover that to boot properly, a bootloader has to be created and used when starting the board, because otherwise things like the floating point unit will not be initialized properly
-3.	Create bootloader:
-5.3.1.	 Create libraries/AP_HAL_ChibiOS/hwdef/elle0/hwdef-bf.dat
-5.3.2.	 Copy  the contents of another bootloader into the hwdef-bl.dat and modify it based on the hwdef.dat in the elle0 folder, similar to how the hwdef.dat was created before
-Fix a segfault after initialization
-1. Manually look at the sections of the memory on the board where the segfault occurs
-2. Find out that the bits of sections where the segfault occurs are not what they should be
-3. Search for possible causes and find out that the black magic probe used to upload the program to the board is buggy and writes garbage at specific sections on the board
-4. Update the black magic probe, which fixes the problem
+**Be aware of outdated blackmagic probes:**
+1. Old version of the blackmagic probe used to upload the program to the board are buggy and write garbage at specific 
+   sections on the board
+2. Update the black magic probe, which fixes the problem
 
-Unsolved Problem when Elle0 booting: USB is not getting recognized (current)
-1.	Reason: The problem probably is that VBUS isn’t connected and therefore not updated.
-2.	Interruputs are not executed when usb is connected, which is why usb can not be recognized
-
-Procedural Steps we did:
-
-Setting up the waf Build Environment on Windows using Cygwin
+**Setting up the waf Build Environment on Windows using Cygwin**
 
 These setup instructions describe how to setup Cygwin on so that waf (the build system) can run natively on windows and build for all supported boards
 •	Open a web browser to www.cygwin.com/install.html and download “setup-x86_64.exe”.
 •	Paste the following command at a DOS prompt (press window and R key then enter cmd) in the directory where you downloaded “Run setup-x86_64.exe”.
 •	   setup-x86_64.exe -P Autoconf, automake, ccache, gcc-g++, git, lib tool, make, gawk, libexpat-devel, libxml2-devel, python27, python2-future, python27-libxml2, python27-pip, libxslt-devel, python27-devel, procps-ng, zip, gdb, ddd.
 
-Install the GCC compiler
+**Install the GCC compiler**
 •	This step is only required if you intend to compile for ARM-based boards
 
-Download ArduPilot Source
+**Download ArduPilot Source**
 The Ardupilot source files then need to be downloaded to your local Cygwin filesystem by cloning the git repository and updating the submodules. Enter the following commands into the Cygwin terminal to download the source files:
 •	git clone https://github.com/ardupilot/ardupilot.git
 •	cd ArduPilot
 •	git submodule update --init –recursive
 
-Build with waf
+**Build with waf**
 •	You should now be able to start the “Cygwin64 Terminal” application from your Windows Start menu and build with waf as described in BUILD.md.
 
-Porting to a new flight controller board
+**Porting to a new flight controller board**
 These steps will illustrate how to port ArduPilot to a new board with an emphasis on porting to STM32 based boards (the most common type) using ChibiOS.
 Step 1 - Getting Started
 •	Determine which microcontroller the new flight controllers use. if it is a CPU we already support (STM32F42x, STM32F40x STM32F41x, STM32F745, STM32F765 or STM32F777 where “x” can be any number), then the port should be relatively straight forward. If it is another CPU, ping us on the ArduPilot/ChibiOS Gitter channel for advice on how to proceed.
@@ -119,11 +109,3 @@ For boards using Flash, the bootloader load address needs to be selected so that
 It is also possible to use ArduPilot on a board with no storage. In this case configuration parameters will have their default values at startup.
 The parameter defaults can be defined by creating a new file in the /Tools/Frame_params directory and then add a reference to this file at the bottom of the hwdef.dat file like this:
 •	env DEFAULT_PARAMETERS '<path to defaults file>’
-
-
-
-
-References:
-http://ardupilot.org/dev/docs/porting.html
-http://ardupilot.org/dev/docs/building-setup-windows-cygwin.html
-
